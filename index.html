@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Seminar &amp; Literature Schedule</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc; --soft2:#f1f5f9;
+    --indigo:#4f46e5; --amber:#b45309; --amberbg:#fef3c7;
+    --font:"Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  body{
+    margin:0;padding:32px 16px 56px;color:var(--ink);font-family:var(--font);
+    background:linear-gradient(160deg,#eef2ff 0%,#f1f5f9 45%,#e0f2fe 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+  .card{background:#fff;border-radius:24px;overflow:hidden;
+        box-shadow:0 20px 50px -20px rgba(15,23,42,.35),0 2px 6px rgba(15,23,42,.06);margin-bottom:18px}
+
+  /* hero */
+  .hero{position:relative;padding:30px 32px 28px;color:#fff;overflow:hidden;
+        background:linear-gradient(120deg,#4338ca 0%,#2563eb 55%,#0891b2 100%)}
+  .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.1}
+  .hero::before{width:260px;height:260px;right:-60px;top:-110px}
+  .hero::after{width:150px;height:150px;right:150px;bottom:-90px}
+  .hero h1{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.02em;position:relative}
+  .hero p{margin:6px 0 0;opacity:.88;font-size:.98rem;position:relative}
+  .hero .dl{position:absolute;right:28px;top:50%;transform:translateY(-50%);z-index:1}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:600;
+       padding:10px 18px;border-radius:999px;transition:transform .12s,box-shadow .12s}
+  .btn.white{background:#fff;color:#3730a3;box-shadow:0 6px 18px -6px rgba(0,0,0,.35)}
+  .btn.white:hover{transform:translateY(-52%)}
+  .btn.primary{background:var(--indigo);color:#fff}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--indigo);border:1.5px solid #c7d2fe}
+  .btn.ghost:hover{background:#eef2ff}
+  .btn.sm{padding:7px 14px;font-size:.88rem}
+
+  /* table */
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  thead th{background:var(--soft2);color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.09em;
+           text-transform:uppercase;padding:11px 12px;text-align:center}
+  thead th.left{text-align:left;padding-left:28px}
+  thead tr:first-child th.grp{border-bottom:1px solid #dbe2ea}
+  tbody td{padding:12px;border-top:1px solid var(--line);vertical-align:middle;text-align:center;position:relative}
+  tbody tr:nth-child(even) td{background:var(--soft)}
+  td.c-date{text-align:left;padding-left:24px}
+  tr.next td{background:#eef2ff !important}
+  tr.next td.c-date{box-shadow:inset 4px 0 0 var(--indigo)}
+  tr.hol td{background:repeating-linear-gradient(135deg,#fffbeb 0 10px,#fef3c7 10px 20px) !important}
+
+  /* last completed session */
+  tr.done td{background:#e9edf2 !important;color:#7b8794}
+  tr.done .pill{background:#d9dfe7 !important;color:#7b8794 !important}
+  tr.done .amp{color:#a9b3bf}
+  tr.done .cal b{background:#94a3b8}
+  tr.done .cal i{color:#7b8794}
+  tr.done .cal{background:#f4f6f8}
+
+  .dcell{display:flex;align-items:center;gap:14px}
+  .cal{width:46px;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;
+       text-align:center;box-shadow:0 2px 4px rgba(15,23,42,.06)}
+  .cal b{display:block;background:var(--indigo);color:#fff;font-size:.6rem;letter-spacing:.1em;padding:3px 0 2px;font-weight:700}
+  .cal i{display:block;font-style:normal;font-weight:800;font-size:1.25rem;padding:3px 0 4px;line-height:1.1}
+  .badge{background:var(--indigo);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+         padding:5px 12px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+  .badge.done{background:#cbd5e1;color:#475569}
+  .badge.fut{background:#d6e4da;color:#4f6b5a}
+
+  .pill{display:inline-block;min-width:38px;padding:5px 14px;border-radius:999px;font-weight:800;font-size:1rem;text-align:center}
+  .amp{color:#94a3b8;font-weight:700;margin:0 6px}
+  .tag{display:inline-block;background:var(--amberbg);color:var(--amber);font-weight:800;font-size:.72rem;
+       letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-right:8px}
+  .holtxt{color:var(--amber);font-style:italic}
+
+  .x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;
+     border:0;background:#e2e8f0;color:#475569;cursor:pointer;font-size:.8rem;opacity:0;transition:opacity .15s}
+  .x.edit{right:42px}
+  tr:hover .x,.x:focus{opacity:1}
+  @media (hover:none){.x{opacity:.6}}
+
+  /* unsaved-changes bar */
+  .draft{padding:14px 20px;display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+         font-size:.88rem;color:#334155;border:1.5px dashed #c7d2fe;box-shadow:none;background:#f5f7ff}
+  .draft[hidden]{display:none}
+  .draft .row{display:flex;gap:8px}
+  .draft b{color:var(--indigo)}
+
+  /* edit dialog */
+  dialog{border:0;border-radius:20px;padding:24px 26px;width:calc(100% - 32px);max-width:400px;color:var(--ink);
+         font-family:var(--font);box-shadow:0 30px 80px -20px rgba(15,23,42,.5)}
+  dialog::backdrop{background:rgba(15,23,42,.45)}
+  dialog h2{margin:0 0 6px;font-size:1.1rem}
+  dialog p{margin:0 0 4px;color:var(--muted);font-size:.85rem;line-height:1.45}
+  dialog label{display:block;font-size:.82rem;font-weight:700;margin-top:14px;color:#334155}
+  dialog input,dialog select{display:block;width:100%;margin-top:5px;padding:9px 12px;border:1.5px solid var(--line);
+         border-radius:12px;font:inherit;color:var(--ink);background:#fff}
+  dialog input:focus,dialog select:focus{outline:2px solid #c7d2fe;border-color:var(--indigo)}
+  dialog .row{display:flex;gap:10px;margin-top:20px}
+  .msg{color:#dc2626;font-size:.84rem;min-height:1.1em;margin-top:8px}
+
+  @media (max-width:640px){
+    .hero{padding:24px 22px}
+    .hero .dl{position:static;transform:none;margin-top:16px}
+    .btn.white:hover{transform:none}
+    .hero h1{font-size:1.35rem}
+    td.c-date{padding-left:12px}
+    .dcell{gap:10px;flex-wrap:wrap}
+    .pill{padding:4px 10px;min-width:30px;font-size:.9rem}
+    .cal{width:40px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="hero">
+      <h1>Seminar &amp; Literature Survey Schedule</h1>
+      <p id="range">&nbsp;</p>
+      <div class="dl"><button class="btn white" id="dl">⬇ Download image</button></div>
+    </div>
+    <table aria-label="Schedule">
+      <colgroup><col style="width:38%"><col style="width:26%"><col style="width:36%"></colgroup>
+      <thead>
+        <tr><th class="left" rowspan="2">Date</th><th class="grp" colspan="2">Speaker</th></tr>
+        <tr><th>Seminar</th><th>Literature survey</th></tr>
+      </thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+
+  <div class="card draft" id="draft" hidden>
+    <div id="draftMsg"></div>
+    <div class="row">
+      <button class="btn primary sm" id="copyCfg">Copy config</button>
+      <button class="btn ghost sm" id="discard">Discard</button>
+    </div>
+  </div>
+
+</div>
+
+<dialog id="dlg">
+  <h2>Adjust last completed session</h2>
+  <p>This becomes the reference point and the rotation continues from it. Thursdays after it that have already passed are treated as holidays.</p>
+  <label>Date <input type="date" id="fDate"></label>
+  <label>Seminar speaker <select id="fSem"></select></label>
+  <label>Literature survey <select id="fLit"></select></label>
+  <div class="msg" id="fMsg"></div>
+  <div class="row">
+    <button class="btn primary" id="fOk" type="button">Apply</button>
+    <button class="btn ghost" id="fCancel" type="button">Cancel</button>
+  </div>
+</dialog>
+
+<script>
+/* ======================= CONFIG (edit / paste here) =======================
+   anchor   = last COMPLETED session (date, seminar speaker, literature speaker).
+              The rotation is generated forward from it.
+   holidays = skipped Thursdays after the anchor; later sessions shift one week.
+   To update: change a row on the page, click "Copy config", paste over the
+   `anchor` and `holidays` lines below, and commit.
+   ========================================================================== */
+const CONFIG = {
+  anchor: { date: '2026-12-03', sem: 'P', lit: 'J&X' },
+  holidays: [],
+  seminar:    ['T','L','X','J','C','P','Q'],  // seminar speaker rotation
+  literature: ['P','J&X','Q&T','L&C'],        // literature survey rotation
+  colors: {                                   // [background, text] per person
+    T:['#e0f2fe','#0369a1'], L:['#fce7f3','#be185d'], X:['#ede9fe','#6d28d9'],
+    J:['#dcfce7','#15803d'], C:['#ffedd5','#c2410c'], P:['#fef9c3','#a16207'], Q:['#ccfbf1','#0f766e']
+  }
+};
+/* ======================================================================== */
+
+const DAY = 86400000;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const mod = (x,n) => ((x % n) + n) % n;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
+const iso = d => d.toISOString().slice(0,10);
+const fmtLong = d => d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+const pal = l => CONFIG.colors[l] || ['#e2e8f0','#334155'];
+const letters = s => s.split('&').map(x => x.trim()).filter(Boolean);
+const t0 = new Date();
+const todayIso = t0.getFullYear() + '-' + pad(t0.getMonth()+1) + '-' + pad(t0.getDate());
+
+/* ---- state: committed (file) vs. local draft (this browser only) ---- */
+const committed = {
+  anchor: { date: CONFIG.anchor.date, sem: CONFIG.anchor.sem, lit: CONFIG.anchor.lit },
+  holidays: [...CONFIG.holidays].sort()
+};
+const SIG = JSON.stringify(committed);          // a draft is valid only while the file's config is unchanged
+let state = JSON.parse(SIG);
+try {
+  const s = JSON.parse(localStorage.getItem('sched_draft') || 'null');
+  if (s && s.sig === SIG) state = { anchor: s.anchor, holidays: s.holidays };
+} catch(e){}
+const isDirty = () => JSON.stringify(state) !== SIG;
+function save(){
+  try {
+    if (isDirty()) localStorage.setItem('sched_draft', JSON.stringify({ sig: SIG, anchor: state.anchor, holidays: state.holidays }));
+    else localStorage.removeItem('sched_draft');
+  } catch(e){}
+}
+
+/* ---- rolling window: last completed session + next 7 (holiday rows shown in between) ---- */
+let rows = [];
+function build(){
+  const ex = new Set(state.holidays), A = state.anchor, aDate = parse(A.date);
+  const nS = CONFIG.seminar.length, nL = CONFIG.literature.length;
+  let iS = CONFIG.seminar.indexOf(A.sem), iL = CONFIG.literature.indexOf(A.lit);
+  if (iS < 0) iS = 0; if (iL < 0) iL = 0;
+  const mk = (d,s) => ({ date:d, k:iso(d), sem:CONFIG.seminar[mod(iS+s,nS)], lit:CONFIG.literature[mod(iL+s,nL)] });
+
+  // sessions before the anchor (so the last completed row exists even if the anchor itself becomes a holiday)
+  const back = [];
+  let d = new Date(aDate.getTime() - 7*DAY), s = -1, got = 0, g = 0;
+  while (got < 2 && g++ < 400){
+    const k = iso(d);
+    if (ex.has(k)) back.push({ date:d, k, holiday:true });
+    else { back.push(mk(d,s)); s--; got++; }
+    d = new Date(d.getTime() - 7*DAY);
+  }
+  back.reverse();
+
+  // anchor and everything after it
+  const all = [...back];
+  d = aDate; s = 0; g = 0;
+  let up = 0;
+  while (up < 8 && g++ < 5000){
+    const k = iso(d);
+    if (ex.has(k)) all.push({ date:d, k, holiday:true });
+    else { const r = mk(d,s); all.push(r); s++; if (r.k >= todayIso) up++; }
+    d = new Date(d.getTime() + 7*DAY);
+  }
+
+  let lastDone = -1;
+  all.forEach((r,i) => { if (!r.holiday && r.k < todayIso) lastDone = i; });
+  const hasDone = lastDone >= 0, need = hasDone ? 7 : 8;
+  const out = []; let cnt = 0;
+  for (let i = hasDone ? lastDone : 0; i < all.length; i++){
+    const r = all[i]; r.done = hasDone && i === lastDone; out.push(r);
+    if (!r.holiday && r.k >= todayIso && ++cnt === need) break;
+  }
+  const next = out.find(r => !r.holiday && r.k >= todayIso);
+  if (next) next.next = true;
+  rows = out;
+}
+
+function pillsHTML(s){
+  return letters(s).map(l => {
+    const [bg,fg] = pal(l);
+    return `<span class="pill" style="background:${bg};color:${fg}">${l.replace(/&/g,'&amp;')}</span>`;
+  }).join('<span class="amp">&amp;</span>');
+}
+function badgeOf(r){
+  if (r.done) return '<span class="badge done">✓ Done</span>';
+  if (r.next) return `<span class="badge">${r.k === todayIso ? 'Today' : 'Next'}</span>`;
+  if (r.holiday) return '';
+  return '<span class="badge fut">Forthcoming</span>';
+}
+function dateCell(r){
+  const d = r.date;
+  return `<td class="c-date"><div class="dcell"><div class="cal"><b>${MON[d.getUTCMonth()].toUpperCase()}</b><i>${d.getUTCDate()}</i></div>
+    ${badgeOf(r)}</div></td>`;
+}
+
+const DRAFT_DEFAULT = '<b>Unsaved changes.</b> Saved only in this browser. Copy the config and paste it into the file on GitHub so everyone sees it.';
+function render(){
+  build();
+  $('body').innerHTML = rows.map(r => {
+    if (r.holiday)
+      return `<tr class="hol">${dateCell(r)}<td colspan="2"><span class="tag">Holiday</span><span class="holtxt">No session</span>
+        <button class="x" data-restore="${r.k}" title="Restore this date" aria-label="Restore">↺</button></td></tr>`;
+    const edit = r.done ? '<button class="x edit" data-edit="1" title="Adjust this session" aria-label="Adjust this session">✎</button>' : '';
+    return `<tr class="${r.done ? 'done' : ''}${r.next ? ' next' : ''}">${dateCell(r)}<td>${pillsHTML(r.sem)}</td><td>${pillsHTML(r.lit)}
+      ${edit}<button class="x" data-skip="${r.k}" title="Mark as holiday (later sessions shift)" aria-label="Mark as holiday">✕</button></td></tr>`;
+  }).join('');
+  const real = rows.filter(r => !r.holiday);
+  $('range').textContent = 'Weekly schedule · ' + fmtLong(real[0].date) + ' – ' + fmtLong(real[real.length-1].date);
+  $('draft').hidden = !isDirty();
+  $('draftMsg').innerHTML = DRAFT_DEFAULT;
+}
+
+/* ---- row actions ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.skip){ state.holidays = [...new Set([...state.holidays, b.dataset.skip])].sort(); save(); render(); }
+  if (b.dataset.restore){ state.holidays = state.holidays.filter(k => k !== b.dataset.restore); save(); render(); }
+  if (b.dataset.edit) openEdit();
+});
+
+/* ---- edit the first (last completed) row ---- */
+function openEdit(){
+  const first = rows.find(r => !r.holiday);
+  $('fDate').value = first.k;
+  $('fSem').innerHTML = CONFIG.seminar.map(x => `<option value="${x}"${x === first.sem ? ' selected' : ''}>${x}</option>`).join('');
+  $('fLit').innerHTML = CONFIG.literature.map(x => `<option value="${x}"${x === first.lit ? ' selected' : ''}>${x.replace(/&/g,' & ')}</option>`).join('');
+  $('fMsg').textContent = '';
+  $('dlg').showModal();
+}
+$('fCancel').onclick = () => $('dlg').close();
+$('fOk').onclick = () => {
+  const k = $('fDate').value;
+  if (!k){ $('fMsg').textContent = 'Pick a date.'; return; }
+  if (parse(k).getUTCDay() !== 4){ $('fMsg').textContent = 'Please pick a Thursday.'; return; }
+  const hs = new Set(state.holidays);
+  for (let d = new Date(parse(k).getTime() + 7*DAY); iso(d) < todayIso; d = new Date(d.getTime() + 7*DAY)) hs.add(iso(d));
+  state = { anchor: { date: k, sem: $('fSem').value, lit: $('fLit').value }, holidays: [...hs].sort() };
+  save(); render(); $('dlg').close();
+};
+
+/* ---- draft bar: copy config / discard ---- */
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    try {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch(e2){ return false; }
+  }
+}
+$('copyCfg').onclick = async () => {
+  const first = rows.find(r => !r.holiday);
+  const hs = state.holidays.filter(k => k > first.k);
+  const txt = `anchor: { date: '${first.k}', sem: '${first.sem}', lit: '${first.lit}' },\n  holidays: [${hs.map(k => `'${k}'`).join(', ')}],`;
+  if (await copyText(txt)) $('draftMsg').innerHTML = '<b>Copied ✓</b> In the file on GitHub, replace the <code>anchor</code> and <code>holidays</code> lines inside CONFIG with the copied text, then commit.';
+  else window.prompt('Copy this and paste it over the anchor and holidays lines in CONFIG:', txt);
+};
+$('discard').onclick = () => { state = JSON.parse(SIG); save(); render(); };
+
+/* ---------- PNG export (drawn natively on a canvas) ---------- */
+const F = '"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif';
+function download(){
+  const list = rows;
+  const real = rows.filter(r => !r.holiday);
+  const S = 2, W = 900, M = 36, CW = W - 2*M;
+  const heroH = 118, h1 = 34, h2 = 34, rowH = 64, footH = 54;
+  const H = M*2 + heroH + h1 + h2 + rowH*list.length + footH;
+  const cols = [300, 250, CW-550];
+  const cx = [M, M+cols[0], M+cols[0]+cols[1]];
+
+  const c = document.createElement('canvas'); c.width = W*S; c.height = H*S;
+  const g = c.getContext('2d'); g.scale(S,S);
+  g.textBaseline = 'middle';
+
+  const rr = (x,y,w,h,r) => { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+                              g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const text = (t,x,y,font,color,align='left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t,x,y); };
+  const pillW = (t,font,p,min) => { g.font = font; return Math.max(min, g.measureText(t).width + p*2); };
+
+  // background
+  let bg = g.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#eef2ff'); bg.addColorStop(.5,'#f1f5f9'); bg.addColorStop(1,'#e0f2fe');
+  g.fillStyle = bg; g.fillRect(0,0,W,H);
+
+  // card with shadow
+  const cardH = H - 2*M;
+  g.save(); g.shadowColor = 'rgba(15,23,42,.25)'; g.shadowBlur = 36; g.shadowOffsetY = 14;
+  rr(M,M,CW,cardH,24); g.fillStyle = '#fff'; g.fill(); g.restore();
+  g.save(); rr(M,M,CW,cardH,24); g.clip();
+
+  // hero
+  let hg = g.createLinearGradient(M,M,M+CW,M+heroH);
+  hg.addColorStop(0,'#4338ca'); hg.addColorStop(.55,'#2563eb'); hg.addColorStop(1,'#0891b2');
+  g.fillStyle = hg; g.fillRect(M,M,CW,heroH);
+  g.globalAlpha = .1; g.fillStyle = '#fff';
+  g.beginPath(); g.arc(M+CW-20,M-30,130,0,7); g.fill();
+  g.beginPath(); g.arc(M+CW-190,M+heroH+10,75,0,7); g.fill();
+  g.globalAlpha = 1;
+  text('Seminar & Literature Survey Schedule', M+32, M+48, '800 28px '+F, '#fff');
+  text('Weekly schedule · ' + fmtLong(real[0].date) + ' – ' + fmtLong(real[real.length-1].date), M+32, M+82, '400 15px '+F, 'rgba(255,255,255,.88)');
+
+  // table header
+  let y = M + heroH;
+  g.fillStyle = '#f1f5f9'; g.fillRect(M,y,CW,h1+h2);
+  text('DATE', cx[0]+28, y+(h1+h2)/2, '700 12px '+F, '#64748b');
+  text('SPEAKER', cx[1]+(cols[1]+cols[2])/2, y+h1/2, '700 12px '+F, '#64748b', 'center');
+  g.fillStyle = '#dbe2ea'; g.fillRect(cx[1]+8, y+h1, cols[1]+cols[2]-16, 1);
+  text('SEMINAR', cx[1]+cols[1]/2, y+h1+h2/2, '700 12px '+F, '#64748b', 'center');
+  text('LITERATURE SURVEY', cx[2]+cols[2]/2, y+h1+h2/2, '700 12px '+F, '#64748b', 'center');
+  y += h1 + h2;
+
+  function drawPills(str, centerX, cy, muted){
+    const ls = letters(str), pf = '800 16px '+F, ph = 30, gap = 22;
+    const ws = ls.map(l => pillW(l,pf,15,40));
+    const total = ws.reduce((a,b)=>a+b,0) + gap*(ls.length-1);
+    let x = centerX - total/2;
+    ls.forEach((l,i) => {
+      const [pbg,pfg] = muted ? ['#d9dfe7','#7b8794'] : pal(l);
+      rr(x,cy-ph/2,ws[i],ph,ph/2); g.fillStyle = pbg; g.fill();
+      text(l, x+ws[i]/2, cy+1, pf, pfg, 'center');
+      x += ws[i];
+      if (i < ls.length-1){ text('&', x+gap/2, cy+1, '700 14px '+F, muted ? '#a9b3bf' : '#94a3b8', 'center'); x += gap; }
+    });
+  }
+  function drawDate(r, y){
+    const muted = r.done;
+    const bx = cx[0]+28, by = y+(rowH-46)/2, mid = y+rowH/2;
+    g.save(); rr(bx,by,46,46,10); g.fillStyle = muted ? '#f4f6f8' : '#fff'; g.fill(); g.clip();
+    g.fillStyle = muted ? '#94a3b8' : '#4f46e5'; g.fillRect(bx,by,46,16);
+    g.restore();
+    rr(bx+.5,by+.5,45,45,10); g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.stroke();
+    text(MON[r.date.getUTCMonth()].toUpperCase(), bx+23, by+8.5, '700 10px '+F, '#fff', 'center');
+    text(String(r.date.getUTCDate()), bx+23, by+31, '800 21px '+F, muted ? '#7b8794' : '#0f172a', 'center');
+    const tx = bx + 62;
+    let label = '', lbg = '', lfg = '#fff';
+    if (r.done){ label = '✓ DONE'; lbg = '#cbd5e1'; lfg = '#475569'; }
+    else if (r.next){ label = r.k === todayIso ? 'TODAY' : 'NEXT'; lbg = '#4f46e5'; }
+    else if (!r.holiday){ label = 'FORTHCOMING'; lbg = '#d6e4da'; lfg = '#4f6b5a'; }
+    if (label){
+      const lf = '800 11px '+F, lw = pillW(label,lf,12,56);
+      rr(tx,mid-12,lw,24,12); g.fillStyle = lbg; g.fill();
+      text(label, tx+lw/2, mid+1, lf, lfg, 'center');
+    }
+  }
+
+  list.forEach((r,i) => {
+    const mid = y + rowH/2;
+    g.fillStyle = (i % 2) ? '#f8fafc' : '#ffffff'; g.fillRect(M,y,CW,rowH);
+    if (r.done){ g.fillStyle = '#e9edf2'; g.fillRect(M,y,CW,rowH); }
+    if (r.next){ g.fillStyle = '#eef2ff'; g.fillRect(M,y,CW,rowH); g.fillStyle = '#4f46e5'; g.fillRect(M,y,4,rowH); }
+    if (r.holiday){
+      g.save(); g.beginPath(); g.rect(M,y,CW,rowH); g.clip();
+      g.fillStyle = '#fffbeb'; g.fillRect(M,y,CW,rowH);
+      g.strokeStyle = '#fde68a'; g.globalAlpha = .55; g.lineWidth = 9;
+      for (let k = -rowH; k < CW+rowH; k += 20){ g.beginPath(); g.moveTo(M+k,y+rowH); g.lineTo(M+k+rowH,y); g.stroke(); }
+      g.restore();
+    }
+    g.fillStyle = '#e2e8f0'; g.fillRect(M,y,CW,1);
+    drawDate(r,y);
+    if (r.holiday){
+      const tf = '800 11px '+F, tw = pillW('HOLIDAY',tf,12,60), nt = 'No session';
+      g.font = 'italic 400 15px '+F; const nw = g.measureText(nt).width;
+      const total = tw + 10 + nw, mx = cx[1] + (cols[1]+cols[2])/2;
+      let x = mx - total/2;
+      rr(x,mid-12,tw,24,12); g.fillStyle = '#fef3c7'; g.fill();
+      text('HOLIDAY', x+tw/2, mid+1, tf, '#b45309', 'center');
+      text(nt, x+tw+10, mid+1, 'italic 400 15px '+F, '#b45309');
+    } else {
+      drawPills(r.sem, cx[1]+cols[1]/2, mid, r.done);
+      drawPills(r.lit, cx[2]+cols[2]/2, mid, r.done);
+    }
+    y += rowH;
+  });
+
+  // footer
+  g.fillStyle = '#f1f5f9'; g.fillRect(M,y,CW,footH);
+  g.fillStyle = '#e2e8f0'; g.fillRect(M,y,CW,1);
+  const hols = list.filter(r => r.holiday).map(r => pad(r.date.getUTCDate()) + '/' + pad(r.date.getUTCMonth()+1));
+  let note = hols.length ? 'Holidays (no session): ' + hols.join(', ') : 'Seminar & literature survey schedule';
+  g.font = '400 13px '+F; while (g.measureText(note).width > CW*0.62 && note.length > 10) note = note.slice(0,-2) + '…';
+  text(note, M+28, y+footH/2, '400 13px '+F, '#64748b');
+  text('Updated ' + fmtLong(new Date(Date.UTC(t0.getFullYear(), t0.getMonth(), t0.getDate()))),
+       M+CW-28, y+footH/2, '400 13px '+F, '#94a3b8', 'right');
+  g.restore();
+
+  c.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'seminar-schedule.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+}
+$('dl').onclick = download;
+
+render();
+</script>
+</body>
+</html>
